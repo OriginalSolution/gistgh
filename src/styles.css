@@ -1190,10 +1190,10 @@ html[data-splash="short"] .story-card { animation: none; }
   display: grid;
   gap: 4px;
   margin-top: 0;
-  padding: 36px 0 8px;
+  padding: 12px 0 8px;
 }
 .welcome-dark .welcome-footer { background: #07080c; }
-.welcome-light .welcome-footer { background: #f6eef8; }
+.welcome-light .welcome-footer { background: transparent; }
 .welcome .step-pane { padding-bottom: 28px; }
 .bubbles { gap: 18px 10px; padding-bottom: 36px; }
 .bubble-face { width: 76px; height: 76px; max-width: 76px; }
