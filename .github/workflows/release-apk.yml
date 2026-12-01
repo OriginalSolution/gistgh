@@ -1,0 +1,58 @@
+name: Release APK
+
+# Builds a self-signed universal release APK and attaches it to the GitHub release
+# for the tag that triggered the run. The asset name is app-release.apk, so
+# https://github.com/OriginalSolution/GistGH/releases/latest/download/app-release.apk
+# stays stable. Set GISTGH_STORE_FILE, GISTGH_STORE_PASSWORD and GISTGH_KEY_ALIAS
+# as secrets to reuse one signing key. Without them the release build is signed
+# with the Android debug key so the APK is still installable.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Build release APK
+        working-directory: android
+        env:
+          GISTGH_STORE_FILE: ${{ secrets.GISTGH_STORE_FILE }}
+          GISTGH_STORE_PASSWORD: ${{ secrets.GISTGH_STORE_PASSWORD }}
+          GISTGH_KEY_ALIAS: ${{ secrets.GISTGH_KEY_ALIAS }}
+          GISTGH_KEY_PASSWORD: ${{ secrets.GISTGH_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Publish app-release.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          cp -f "$APK" app-release.apk
+          sha256sum app-release.apk
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            gh release create "$GITHUB_REF_NAME" app-release.apk \
+              --title "GistGH ${GITHUB_REF_NAME}" \
+              --notes "Installable Android APK. The web bundle opens the Breaking Flash splash and onboarding offline. Headlines load from the bundled API when a host is configured." \
+              || gh release upload "$GITHUB_REF_NAME" app-release.apk --clobber
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

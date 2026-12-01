@@ -12,15 +12,20 @@ Ghana is the launch edition. Nigeria, Kenya, and South Africa are already in the
 
 ## Run it locally
 
-Node.js 20 or newer.
+The phone and web client is a Vite + React app. RSS, prefs and accounts are a small Node API in `server/`, the same split Betspapa uses. `ALLOW_UNCLEARED_IMAGES` stays false.
 
 ```bash
 npm install
-npx prisma db push
-npm run dev -- --port 43123 --hostname 127.0.0.1
+npm run dev
 ```
 
-Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
+Open [http://127.0.0.1:43125](http://127.0.0.1:43125). The API listens on port 8787. The built files in `dist/` are what Capacitor packages, so the splash and onboarding open with no network. Headlines load from `/api/news` when the API is reachable.
+
+```bash
+npm run android:apk
+```
+
+That writes `android/app/build/outputs/apk/release/app-release.apk` (versionName 0.1.0, app id `com.gistgh.app`). Without a signing keystore the release build is signed with the Android debug key. GitHub Actions in `.github/workflows/release-apk.yml` does the same and attaches `app-release.apk` to the tag release.
 
 Copy `.env.example` to `.env` if you do not already have one. The default database is SQLite at `prisma/dev.db`.
 
