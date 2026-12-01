@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String?  @unique
+  phone        String?  @unique
+  passwordHash String
+  birthYear    Int?
+  generation   String
+  themeMode    String   @default("light")
+  country      String   @default("gh")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  topics       TopicPreference[]
+  follows      Follow[]
+}
+
+model Follow {
+  id       String @id @default(cuid())
+  userId   String
+  personId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, personId])
+}
+
+model TopicPreference {
+  id     String @id @default(cuid())
+  userId String
+  topic  String
+  weight Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topic])
+}

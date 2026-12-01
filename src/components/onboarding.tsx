@@ -1,0 +1,265 @@
+"use client";
+
+import { useMemo, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+
+import { GENERATIONS } from "@/lib/generations";
+import { INTERESTS, defaultInterests, weightsFromInterests } from "@/lib/interests";
+import { searchablePeople, suggestedPeople } from "@/lib/people";
+import { THEMES } from "@/lib/themes";
+import type { GenerationId, Mode } from "@/lib/types";
+
+const DARK_BUBBLES = ["#3ddc6a", "#7a3cff", "#ff4d9a", "#e23b3b", "#3b6cff", "#f0b429", "#2ec5c0", "#ff8a4c"];
+const LIGHT_BUBBLES = ["#f4b8cb", "#b9c7f8", "#d2c0f6", "#f6d59a", "#f3c29a", "#f7e7a1", "#b7ebe3", "#f7c3b0"];
+
+export function Onboarding({ initialMode = "light", initialStep = 0 }: { initialMode?: Mode; initialStep?: number }) {
+  const router = useRouter();
+  const [step, setStep] = useState(initialStep);
+  const [generation, setGeneration] = useState<GenerationId>("z");
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [follows, setFollows] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [interests, setInterests] = useState<string[]>(defaultInterests("z"));
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  function chooseGeneration(next: GenerationId) {
+    setGeneration(next);
+    setFollows([]);
+    setInterests(defaultInterests(next));
+  }
+
+  const suggested = useMemo(() => suggestedPeople(generation), [generation]);
+  const results = useMemo(() => {
+    const pool = searchablePeople(generation);
+    const needle = query.trim().toLowerCase();
+    if (!needle) return suggested;
+    return pool.filter((person) => `${person.name} ${person.aliases.join(" ")} ${person.category}`.toLowerCase().includes(needle));
+  }, [generation, query, suggested]);
+
+  function togglePerson(id: string) {
+    setFollows((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  }
+
+  function toggleInterest(id: string) {
+    setInterests((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  }
+
+  async function skip() {
+    setPending(true);
+    const response = await fetch("/api/prefs", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ onboarded: true }),
+    });
+    if (!response.ok) {
+      setPending(false);
+      setError("Could not skip just now.");
+      return;
+    }
+    router.push("/");
+    router.refresh();
+  }
+
+  async function finish(next: "feed" | "signup") {
+    setPending(true);
+    setError("");
+    const response = await fetch("/api/prefs", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        generation,
+        mode,
+        topics: weightsFromInterests(generation, interests),
+        follows,
+        onboarded: true,
+      }),
+    });
+    if (!response.ok) {
+      setPending(false);
+      setError("Could not save those choices. Try again.");
+      return;
+    }
+    router.push(next === "signup" ? "/signup" : "/");
+    router.refresh();
+  }
+
+  const peopleReady = follows.length >= 3;
+  const canContinue = step !== 2 || peopleReady;
+  const generationLabel = GENERATIONS.find((item) => item.id === generation)?.label;
+  const palette = mode === "dark" ? DARK_BUBBLES : LIGHT_BUBBLES;
+
+  return (
+    <main className={`welcome welcome-${mode}${step === 4 ? " is-ready" : ""}`}>
+      <header className="welcome-top">
+        <p className="welcome-brand">
+          Breaking News
+          <span>Ghana</span>
+        </p>
+        <p className="welcome-count">
+          {step + 1} of 5
+        </p>
+      </header>
+
+      {step === 0 ? (
+        <section>
+          <h1>Choose your generation</h1>
+          <div className="gen-list">
+            {GENERATIONS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`gen-btn gen-${item.id}`}
+                aria-pressed={generation === item.id}
+                onClick={() => chooseGeneration(item.id)}
+              >
+                <span>
+                  <strong>{item.label}</strong>
+                  <em>Born {item.years}</em>
+                </span>
+                {generation === item.id ? <Check /> : null}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {step === 1 ? (
+        <section>
+          <h1>Choose your theme</h1>
+          <p className="welcome-lead">{generationLabel}</p>
+          <div className="theme-pair">
+            {(["light", "dark"] as const).map((item) => {
+              const tokens = THEMES[generation][item];
+              return (
+                <button key={item} type="button" className="theme-phone" aria-pressed={mode === item} onClick={() => setMode(item)}>
+                  <span className="theme-screen" data-card={THEMES[generation].card} style={tokens as CSSProperties}>
+                    <span className="theme-screen-kicker">Breaking</span>
+                    <strong>Breaking News Ghana</strong>
+                    <span className="theme-screen-line" />
+                    <span className="theme-screen-line short" />
+                  </span>
+                  <span className="theme-name">{item === "light" ? "Light" : "Dark"}</span>
+                  {mode === item ? <Check /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {step === 2 ? (
+        <section>
+          <h1>Follow people you like</h1>
+          <p className="welcome-lead">Choose 3 or more</p>
+          <label className="people-search">
+            <span className="sr-only">Search people</span>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search people" />
+          </label>
+          <div className="bubbles">
+            {results.map((person, index) => {
+              const on = follows.includes(person.id);
+              return (
+                <button key={person.id} type="button" className="bubble" aria-pressed={on} onClick={() => togglePerson(person.id)}>
+                  <span className="bubble-face" style={{ background: palette[index % palette.length] }}>
+                    <PersonMark />
+                    {on ? <Check /> : null}
+                  </span>
+                  <span>{person.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {results.length === 0 ? <p className="welcome-lead">No one matches that search.</p> : null}
+        </section>
+      ) : null}
+
+      {step === 3 ? (
+        <section>
+          <h1>What are you into?</h1>
+          <p className="welcome-lead">Pick your interests</p>
+          <div className="interest-cloud">
+            {INTERESTS.filter((interest) => generation !== "alpha" || interest.id !== "gossip").map((interest) => (
+              <button
+                key={interest.id}
+                type="button"
+                className={`interest interest-${interest.id}`}
+                aria-pressed={interests.includes(interest.id)}
+                onClick={() => toggleInterest(interest.id)}
+              >
+                {interests.includes(interest.id) ? <Check /> : null}
+                {interest.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {step === 4 ? (
+        <section>
+          <h1>Your feed is ready</h1>
+          <p className="welcome-lead">News about people you follow</p>
+          <div className="ready-cards">
+            {(follows.length ? follows : ["shatta-wale", "mohammed-kudus", "sarkodie"]).slice(0, 3).map((id) => {
+              const person = searchablePeople(generation).find((item) => item.id === id);
+              const name = person?.name ?? "Ghana";
+              return (
+                <article key={id} className="ready-card">
+                  <span className="ready-swatch" />
+                  <strong>{name}</strong>
+                  <span>In the Ghana headlines</span>
+                </article>
+              );
+            })}
+          </div>
+          {error ? <p className="error-banner">{error}</p> : null}
+        </section>
+      ) : null}
+
+      <div className="welcome-footer">
+        {step > 0 && step < 4 ? (
+          <button type="button" className="welcome-back" onClick={() => setStep((value) => value - 1)}>
+            Back
+          </button>
+        ) : null}
+        {step === 0 ? (
+          <button type="button" className="welcome-back" onClick={() => void skip()} disabled={pending}>
+            Skip for now
+          </button>
+        ) : null}
+        {step < 4 ? (
+          <button type="button" className="welcome-continue" disabled={!canContinue} onClick={() => setStep((value) => value + 1)}>
+            Continue
+          </button>
+        ) : (
+          <>
+            <button type="button" className="welcome-continue" disabled={pending} onClick={() => void finish("feed")}>
+              {pending ? "Saving…" : "Get started"}
+            </button>
+            <button type="button" className="welcome-back" disabled={pending} onClick={() => void finish("signup")}>
+              Sign up to save
+            </button>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Check() {
+  return (
+    <svg className="check" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M7 12.5 10.2 16 17 8.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function PersonMark() {
+  return (
+    <svg className="person-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="9" r="3.2" />
+      <path d="M5.5 19.2c1.3-3 3.6-4.4 6.5-4.4s5.2 1.4 6.5 4.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
