@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Barlow_Condensed, Fraunces, Fredoka, Newsreader, Nunito, Outfit, Playfair_Display, Source_Sans_3, Syne } from "next/font/google";
 
 import { BreakingFlash } from "@/components/breaking-flash";
@@ -65,7 +66,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeSync />
         <ServiceWorker />
         <BreakingFlash />
-        <RouteSweep />
+        <Suspense fallback={null}>
+          <RouteSweep />
+        </Suspense>
         {children}
       </body>
     </html>

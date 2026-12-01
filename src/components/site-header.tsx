@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Search, UserRound } from "lucide-react";
 
 import { GistMark } from "@/components/gist-mark";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { COUNTRIES } from "@/lib/countries";
 import { applyTheme } from "@/lib/themes";
 import type { CountryCode, ViewerProfile } from "@/lib/types";
@@ -72,63 +74,74 @@ export function SiteHeader({ profile, heading = false }: { profile: ViewerProfil
           </span>
         </Link>
         <div className="masthead-actions">
-          <p className="gen-pill">
-            <span className="pill-gen pill-house">All readers</span>
-            <span className="pill-gen pill-alpha">Gen Alpha</span>
-            <span className="pill-gen pill-z">Gen Z</span>
-            <span className="pill-gen pill-millennial">Millennials</span>
-            <span className="pill-gen pill-x">Gen X</span>
-            <span className="pill-gen pill-boomer">Boomers</span>
-            {" · "}
-            <span className="pill-mode pill-light">Light</span>
-            <span className="pill-mode pill-dark">Dark</span>
-          </p>
-          <label className="field" style={{ fontWeight: 600 }}>
-            <span className="sr-only">Country</span>
-            <select
-              className="select"
-              aria-label="Country"
-              value={profile.country}
-              disabled={pending}
-              onChange={(event) => onCountry(event.target.value as CountryCode)}
-            >
-              {COUNTRIES.map((country) => (
-                <option key={country.code} value={country.code}>
-                  {country.name}
-                  {country.enabled ? "" : " · soon"}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="button" variant="outline" onClick={toggleMode}>
-            <span className="when-light">Dark mode</span>
-            <span className="when-dark">Light mode</span>
-          </Button>
-          {profile.authenticated ? (
-            <>
-              <Button asChild variant="ghost">
-                <Link href="/settings">{profile.name}</Link>
-              </Button>
-              <Button type="button" variant="outline" onClick={logout}>
-                Log out
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button asChild variant="ghost">
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link href="/signup">Join</Link>
-              </Button>
-            </>
-          )}
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Search"
+            onClick={() => {
+              const root = document.documentElement;
+              root.dataset.search = root.dataset.search === "open" ? "" : "open";
+              const field = document.querySelector<HTMLInputElement>("#filters .search-field");
+              field?.focus();
+              document.getElementById("filters")?.scrollIntoView({ block: "nearest" });
+            }}
+          >
+            <Search size={20} />
+          </button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <button type="button" className="icon-btn" aria-label="Profile">
+                <UserRound size={20} />
+              </button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle>{profile.authenticated ? profile.name : "Your GistGH"}</DialogTitle>
+              <DialogDescription>Country, appearance, and your account.</DialogDescription>
+              <div className="profile-sheet">
+                <label className="field">
+                  Country
+                  <select
+                    className="select"
+                    aria-label="Country"
+                    value={profile.country}
+                    disabled={pending}
+                    onChange={(event) => onCountry(event.target.value as CountryCode)}
+                  >
+                    {COUNTRIES.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name}
+                        {country.enabled ? "" : " · soon"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button type="button" variant="outline" onClick={toggleMode}>
+                  <span className="when-light">Switch to dark</span>
+                  <span className="when-dark">Switch to light</span>
+                </Button>
+                {profile.authenticated ? (
+                  <>
+                    <Button asChild variant="outline">
+                      <Link href="/settings">Topics and generation</Link>
+                    </Button>
+                    <Button type="button" variant="outline" onClick={logout}>
+                      Log out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button asChild variant="outline">
+                      <Link href="/login">Sign in</Link>
+                    </Button>
+                    <Button asChild>
+                      <Link href="/signup">Join</Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
-      </div>
-      <div className="flag-bar" aria-hidden="true">
-        <span className="flag-red" />
-        <span className="flag-gold" />
-        <span className="flag-green" />
       </div>
     </header>
   );

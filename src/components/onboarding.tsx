@@ -7,7 +7,9 @@ import { GENERATIONS } from "@/lib/generations";
 import { INTERESTS, defaultInterests, weightsFromInterests } from "@/lib/interests";
 import { searchablePeople, suggestedPeople } from "@/lib/people";
 import { portraitSrc } from "@/lib/people-photos";
+import { GistMark } from "@/components/gist-mark";
 import Image from "next/image";
+import { Baby, Laptop, Newspaper, Sparkles, BookOpen } from "lucide-react";
 import { THEMES } from "@/lib/themes";
 import type { GenerationId, Mode } from "@/lib/types";
 
@@ -109,7 +111,10 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
     <main className={`welcome welcome-${mode}${step === 4 ? " is-ready" : ""}${direction < 0 ? " is-back" : ""}`}>
       <header className="welcome-top">
         <p className="welcome-brand">
-          Gist<span>GH</span>
+          <GistMark size={40} />
+          <span className="welcome-word">
+            Gist<span>GH</span>
+          </span>
         </p>
         <p className="welcome-count">
           {step + 1} of 5
@@ -128,6 +133,9 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
                 aria-pressed={generation === item.id}
                 onClick={() => chooseGeneration(item.id)}
               >
+                <span className={`gen-icon gen-icon-${item.id}`}>
+                  <GenIcon id={item.id} />
+                </span>
                 <span>
                   <strong>{item.label}</strong>
                   <em>Born {item.years}</em>
@@ -284,6 +292,15 @@ function Check() {
       <path d="M7 12.5 10.2 16 17 8.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
+}
+
+function GenIcon({ id }: { id: GenerationId }) {
+  const props = { size: 22, strokeWidth: 2.25 };
+  if (id === "boomer") return <Newspaper {...props} />;
+  if (id === "x") return <BookOpen {...props} />;
+  if (id === "millennial") return <Laptop {...props} />;
+  if (id === "alpha") return <Baby {...props} />;
+  return <Sparkles {...props} />;
 }
 
 function faceInitials(name: string) {

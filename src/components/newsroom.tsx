@@ -2,17 +2,32 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Briefcase,
+  Cpu,
+  Flame,
+  Globe,
+  HeartPulse,
+  Landmark,
+  MapPin,
+  Music,
+  Sparkles,
+  Trophy,
+  Users,
+  GraduationCap,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import { AdSlot } from "@/components/ad-slot";
 import { StoryCard } from "@/components/story-card";
 import { TabBar } from "@/components/tab-bar";
+import { GistMark } from "@/components/gist-mark";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { countryMeta } from "@/lib/countries";
 import { fullWeights } from "@/lib/generations";
 import { followedInStory } from "@/lib/people";
-import { breakingStories, personalize, timeAgo } from "@/lib/personalize";
+import { breakingStories, personalize } from "@/lib/personalize";
 import { SITE } from "@/lib/config";
 import { TOPICS } from "@/lib/topics";
 import type { NewsBundle, TopicId, ViewerProfile } from "@/lib/types";
@@ -27,8 +42,6 @@ export function Newsroom({
   now: string;
 }) {
   const [items, setItems] = useState(bundle.items);
-  const [statuses, setStatuses] = useState(bundle.statuses);
-  const [fetchedAt, setFetchedAt] = useState(bundle.fetchedAt);
   const [now, setNow] = useState(initialNow);
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<TopicId | "all">("all");
@@ -36,6 +49,8 @@ export function Newsroom({
   const [feedTab, setFeedTab] = useState<"latest" | "following">("latest");
   const [follows, setFollows] = useState(profile.follows);
   const [refreshing, setRefreshing] = useState(false);
+  const [pull, setPull] = useState(0);
+  const pullStart = useRef(0);
   const router = useRouter();
   const [error, setError] = useState("");
   const country = countryMeta(profile.country);
@@ -48,8 +63,6 @@ export function Newsroom({
       if (!response.ok) throw new Error("Refresh failed");
       const next = (await response.json()) as NewsBundle;
       setItems(next.items);
-      setStatuses(next.statuses);
-      setFetchedAt(next.fetchedAt);
       setNow(new Date().toISOString());
     } catch {
       setError("The refresh didn't reach the newsrooms. The last edition is still on the page.");
@@ -96,8 +109,6 @@ export function Newsroom({
   const featured = filtered.find((item) => item.image) ?? filtered[0];
   const rest = filtered.filter((item) => item.id !== featured?.id).slice(0, 24);
   const chips = TOPICS.filter((entry) => !weights || (weights[entry.id] ?? 0) > 0);
-  const okCount = statuses.filter((status) => status.ok).length;
-
   if (!country.enabled) {
     return (
       <div className="wrap" id="feed">
@@ -129,37 +140,27 @@ export function Newsroom({
   }
 
   return (
-    <div className="wrap" id="feed" tabIndex={-1}>
-      <div className="status-line">
-        <span>
-          Updated {timeAgo(fetchedAt, now)} · refreshes about every {SITE.refreshLabel}
-        </span>
-        <span>
-          {okCount} of {statuses.length} newsrooms answered
-        </span>
-        <Button type="button" variant="outline" size="sm" onClick={() => void refresh()} disabled={refreshing}>
-          {refreshing ? "Refreshing…" : "Refresh"}
-        </Button>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button type="button" variant="ghost" size="sm">
-              Sources
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogTitle>Newsrooms this round</DialogTitle>
-            <DialogDescription>
-              Headlines come from each publisher&apos;s RSS feed. We keep the title, a short excerpt, and the link.
-            </DialogDescription>
-            <ul>
-              {statuses.map((status) => (
-                <li key={status.id}>
-                  <strong>{status.name}</strong> — {status.ok ? `${status.count} headlines` : status.error}
-                </li>
-              ))}
-            </ul>
-          </DialogContent>
-        </Dialog>
+    <div
+      className="wrap"
+      id="feed"
+      tabIndex={-1}
+      onTouchStart={(event) => {
+        if (window.scrollY > 8) return;
+        pullStart.current = event.touches[0]?.clientY ?? 0;
+      }}
+      onTouchMove={(event) => {
+        if (window.scrollY > 8 || pullStart.current === 0) return;
+        const next = (event.touches[0]?.clientY ?? 0) - pullStart.current;
+        if (next > 0) setPull(Math.min(110, next));
+      }}
+      onTouchEnd={() => {
+        if (pull > 70) void refresh();
+        pullStart.current = 0;
+        setPull(0);
+      }}
+    >
+      <div className={`pull-g${refreshing || pull > 36 ? " is-on" : ""}`} aria-hidden="true">
+        <GistMark size={36} />
       </div>
       {error ? <p className="error-banner">{error}</p> : null}
       {breaking.length > 0 ? (
@@ -213,9 +214,11 @@ export function Newsroom({
         ) : null}
         <div className="chips" role="toolbar" aria-label="Topics">
           <button type="button" className="chip" aria-pressed={feedTab === "following"} onClick={() => setFeedTab(feedTab === "following" ? "latest" : "following")}>
+            <TopicFace id="following" />
             Following
           </button>
           <button type="button" className="chip" aria-pressed={topic === "all" && feedTab === "latest"} onClick={() => { setTopic("all"); setFeedTab("latest"); }}>
+            <TopicFace id="all" />
             <span className="label-default">All</span>
             <span className="label-alpha">All</span>
             <span className="label-z">Trending</span>
@@ -228,6 +231,7 @@ export function Newsroom({
               aria-pressed={topic === entry.id}
               onClick={() => setTopic(entry.id)}
             >
+              <TopicFace id={entry.id} />
               <span className="label-default">{entry.label}</span>
               <span className="label-alpha">
                 {entry.id === "sports"
@@ -291,5 +295,30 @@ export function Newsroom({
       )}
       <TabBar />
     </div>
+  );
+}
+
+const TOPIC_ICONS: Record<string, LucideIcon> = {
+  following: Users,
+  all: Flame,
+  politics: Landmark,
+  business: Briefcase,
+  sports: Trophy,
+  entertainment: Music,
+  tech: Cpu,
+  gossip: Sparkles,
+  lifestyle: Sparkles,
+  health: HeartPulse,
+  education: GraduationCap,
+  national: MapPin,
+  world: Globe,
+};
+
+function TopicFace({ id }: { id: string }) {
+  const Icon = TOPIC_ICONS[id] ?? Flame;
+  return (
+    <span className={`chip-ring ring-${id}`}>
+      <Icon size={22} strokeWidth={2.25} />
+    </span>
   );
 }
