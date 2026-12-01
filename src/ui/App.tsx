@@ -62,7 +62,7 @@ export function App() {
   }, [generation, mode, view]);
 
   useEffect(() => {
-    if (!splash) return;
+    if (!splash || query.get("shot") === "1") return;
     const timer = window.setTimeout(() => setSplash(false), 2200);
     return () => window.clearTimeout(timer);
   }, [splash]);

@@ -1009,7 +1009,9 @@ html[data-splash="short"] .flash-splash { display: flex; }
   opacity: 0;
   pointer-events: none;
 }
-.flash-splash .gist-notch { opacity: 0; }
+.flash-splash .gist-notch { opacity: 1; }
+html[data-splash="full"] .gist-notch,
+html[data-splash="calm"] .gist-notch { opacity: 0; }
 .flash-word { margin: 8px 0 0; font-size: 2.6rem; line-height: 1; }
 .flash-word span {
   display: inline-block;
@@ -1534,10 +1536,36 @@ html[data-search="open"] [data-generation="alpha"] .filters .field:first-of-type
 }
 html[data-shot="1"] .step-pane,
 html[data-shot="1"] .story-card,
-html[data-shot="1"] .flash-splash * { animation: none !important; transform: none !important; }
+html[data-shot="1"] .flash-splash * { animation: none !important; }
+html[data-shot="1"] .flash-slash,
+html[data-shot="1"] .flash-g,
+html[data-shot="1"] .flash-streak,
+html[data-shot="1"] .flash-word span { transform: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .skel { animation: none; }
   .flash-splash, .route-slash { display: none !important; }
   .breaking::after, .breaking-track, .story-card, .step-pane, .follow-toast, .ripple { animation: none !important; }
+}
+
+/* Wordmark sits beside the green tile, so it cannot use the tile's gold on a light page. */
+html[data-mode="light"] .brand-lockup,
+html[data-mode="light"] .gist-name,
+.welcome-light .welcome-word {
+  color: #0B4D2C;
+}
+html[data-mode="dark"] .brand-lockup,
+html[data-mode="dark"] .gist-name,
+.welcome-dark .welcome-word {
+  color: #F4F6FB;
+}
+html[data-mode="light"] .gist-gh,
+.welcome-light .welcome-brand .welcome-word > span,
+.welcome-light .welcome-brand span {
+  color: #6B4E00;
+}
+html[data-mode="dark"] .gist-gh,
+.welcome-dark .welcome-brand .welcome-word > span,
+.welcome-dark .welcome-brand span {
+  color: #F5C518;
 }

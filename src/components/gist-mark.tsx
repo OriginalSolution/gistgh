@@ -21,9 +21,12 @@ export function GistMark({ size = 48, title }: { size?: number; title?: string }
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <g transform="translate(0.17 -5.67) scale(0.50802)">
-        <path fill={GIST_GOLD} fillRule="evenodd" d={GOLD} />
-        <path className="gist-notch" fill={GIST_RED} d={RED} />
+      <rect width="200" height="200" rx="46" fill={GIST_GREEN} />
+      <g transform="translate(18 18) scale(0.82)">
+        <g transform="translate(0.17 -5.67) scale(0.50802)">
+          <path fill={GIST_GOLD} fillRule="evenodd" d={GOLD} />
+          <path className="gist-notch" fill={GIST_RED} d={RED} />
+        </g>
       </g>
     </svg>
   );
