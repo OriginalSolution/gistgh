@@ -34,11 +34,19 @@ function storiesFrom(xml, source) {
     const title = decode((chunk.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "Headline");
     const link = decode((chunk.match(/<link>([\s\S]*?)<\/link>/i) || [])[1] || "");
     const date = decode((chunk.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || "");
+    const image =
+      (chunk.match(/<enclosure[^>]+url=["']([^"']+)["']/i) || [])[1] ||
+      (chunk.match(/<media:content[^>]+url=["']([^"']+)["']/i) || [])[1] ||
+      (chunk.match(/<media:thumbnail[^>]+url=["']([^"']+)["']/i) || [])[1] ||
+      (chunk.match(/<img[^>]+src=["']([^"']+)["']/i) || [])[1] ||
+      "";
+    const safeImage = image ? encodeURI(image) : "";
     return {
       id: `${source}-${index}-${title.slice(0, 24)}`,
       title,
       source,
       url: link,
+      image: safeImage,
       publishedAt: date ? new Date(date).toISOString() : new Date().toISOString(),
       topic: /sport/i.test(title) ? "sports" : /business|cedi|bank/i.test(title) ? "business" : "national",
     };

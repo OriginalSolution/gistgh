@@ -10,6 +10,17 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>GistGH</title>
+    <script>
+      (function () {
+        var q = new URLSearchParams(location.search);
+        var gen = q.get("as") || "house";
+        var cards = { z: "social", millennial: "modern", boomer: "newspaper", x: "magazine", alpha: "playful" };
+        document.documentElement.dataset.generation = q.has("as") ? gen : "house";
+        document.documentElement.dataset.mode = q.get("mode") === "dark" ? "dark" : "light";
+        document.documentElement.dataset.card = cards[gen] || "house";
+        if (q.get("shot") === "1") document.documentElement.dataset.shot = "1";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

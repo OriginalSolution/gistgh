@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Baby, BookOpen, Briefcase, Flame, Landmark, Laptop, Newspaper, Search, Sparkles, Trophy, UserRound, Users } from "lucide-react";
+import { Baby, Bookmark, BookOpen, Briefcase, Flame, House, Landmark, Laptop, Newspaper, Search, Sparkles, Trophy, UserRound, Users } from "lucide-react";
 
 import { GistMark } from "@/components/gist-mark";
 import { GENERATIONS } from "@/lib/generations";
@@ -18,12 +18,12 @@ const CARDS: Record<string, string> = {
 };
 
 const FALLBACK = [
-  { id: "f1", title: "Black Stars coach names a new squad", source: "GistGH", topic: "sports", publishedAt: new Date().toISOString() },
-  { id: "f2", title: "Cedi steadies as traders watch the Bank of Ghana", source: "GistGH", topic: "business", publishedAt: new Date().toISOString() },
-  { id: "f3", title: "Accra markets fill up ahead of the weekend", source: "GistGH", topic: "national", publishedAt: new Date().toISOString() },
+  { id: "f1", title: "Black Stars coach names a new squad", source: "GistGH", topic: "sports", image: "/fallback/sports.jpg", publishedAt: new Date().toISOString() },
+  { id: "f2", title: "Cedi steadies as traders watch the Bank of Ghana", source: "GistGH", topic: "business", image: "/fallback/business.jpg", publishedAt: new Date().toISOString() },
+  { id: "f3", title: "Accra markets fill up ahead of the weekend", source: "GistGH", topic: "national", image: "/fallback/city.jpg", publishedAt: new Date().toISOString() },
 ];
 
-type Story = (typeof FALLBACK)[number] & { url?: string };
+type Story = (typeof FALLBACK)[number] & { url?: string; image?: string };
 
 function params() {
   return new URLSearchParams(window.location.search);
@@ -43,6 +43,7 @@ function applyChrome(generation: string, mode: Mode) {
   root.style.setProperty("--border", dark ? "rgba(255,255,255,.08)" : "rgba(18,20,26,.08)");
   root.style.setProperty("--breaking", "#e11d2e");
   root.style.setProperty("--accent", generation === "millennial" ? "#0e7c72" : generation === "z" ? "#ff2f92" : "#e11d2e");
+  if (new URLSearchParams(window.location.search).get("shot") === "1") root.dataset.shot = "1";
 }
 
 export function App() {
@@ -257,7 +258,7 @@ function Welcome({
 function Feed({ generation, mode, stories }: { generation: GenerationId; mode: Mode; stories: Story[] }) {
   const [pulling, setPulling] = useState(false);
   return (
-    <div className="wrap" id="feed">
+    <div id="feed">
       <header className="masthead">
         <div className="wrap masthead-top">
           <a className="brand" href="/">
@@ -306,7 +307,7 @@ function Feed({ generation, mode, stories }: { generation: GenerationId; mode: M
         {stories.slice(0, 6).map((story, index) => (
           <article key={story.id} className={`story-card tone-${index % 4}${index === 0 ? " featured" : ""}`}>
             <a className="media-link" href={story.url || "#"}>
-              <span className="media-fallback">{story.source.slice(0, 2)}</span>
+              {story.image ? <img src={story.image} alt="" /> : <span className="media-brand">G</span>}
             </a>
             <div className="story-copy">
               <p className="kicker-row">
@@ -322,10 +323,10 @@ function Feed({ generation, mode, stories }: { generation: GenerationId; mode: M
         ))}
       </div>
       <nav className="tabbar">
-        <a href="/">Home</a>
-        <a href="/?view=feed">Search</a>
-        <a href="/?view=feed">Saved</a>
-        <a href="/?view=welcome">Profile</a>
+        <a href="/"><House size={20} />Home</a>
+        <a href="/?view=feed"><Search size={20} />Search</a>
+        <a href="/?view=feed"><Bookmark size={20} />Saved</a>
+        <a href="/?view=welcome"><UserRound size={20} />Profile</a>
       </nav>
       <button type="button" className="sr-only" onClick={() => setPulling(true)}>
         {mode} pull
