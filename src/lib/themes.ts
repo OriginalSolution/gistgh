@@ -375,6 +375,18 @@ export function themeBootScript() {
       }
       var css = Object.keys(vars).map(function (key) { return key + ":" + vars[key]; }).join(";");
       style.textContent = ":root{color-scheme:" + mode + ";" + css + "}";
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var splash = "off";
+      if (!reduce) {
+        var force = q.get("splash") === "1";
+        var skip = q.get("splash") === "0";
+        var seen = false;
+        try { seen = localStorage.getItem("gistgh-splash") === "1"; } catch (e) {}
+        if (skip) splash = "off";
+        else if (force || !seen) splash = !force && (generation === "x" || generation === "boomer") ? "calm" : "full";
+        else splash = "short";
+      }
+      root.dataset.splash = splash;
     } catch (err) {}
   })();`;
 }

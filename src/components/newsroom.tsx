@@ -65,6 +65,17 @@ export function Newsroom({
     return () => window.clearInterval(timer);
   }, [refresh]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const splash = root.dataset.splash;
+    if (splash === "full" || splash === "calm" || splash === "short") return;
+    root.dataset.enter = "1";
+    const timer = window.setTimeout(() => {
+      if (root.dataset.enter === "1") delete root.dataset.enter;
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const weights = profile.generation ? fullWeights(profile.generation, profile.topics) : null;
   const viewer = useMemo(() => ({ ...profile, follows }), [profile, follows]);
   const ranked = useMemo(() => personalize(items, viewer, now), [items, viewer, now]);
@@ -94,7 +105,7 @@ export function Newsroom({
           <p className="kicker">{country.name}</p>
           <h2>{country.name} is next</h2>
           <p>
-            Breaking News Ghana launches in Ghana. {country.name} is already in the country switch, so its newsrooms can
+            GistGH launches in Ghana. {country.name} is already in the country switch, so its newsrooms can
             be added in <code>src/lib/feeds.ts</code> without a rewrite. {country.note}
           </p>
           <Button
@@ -155,11 +166,17 @@ export function Newsroom({
         <section className="breaking" aria-label="Breaking">
           <span className="breaking-tag">Breaking</span>
           <div className="breaking-scroller">
-            {breaking.map((story) => (
-              <a key={story.id} href={story.url} target="_blank" rel="noopener noreferrer">
-                {story.title}
-              </a>
-            ))}
+            <div className="breaking-track">
+              {[0, 1].map((copy) => (
+                <div className="breaking-set" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+                  {breaking.map((story) => (
+                    <a key={`${copy}-${story.id}`} href={story.url} target="_blank" rel="noopener noreferrer" tabIndex={copy === 1 ? -1 : undefined}>
+                      {story.title}
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}

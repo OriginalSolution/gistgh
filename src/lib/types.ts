@@ -14,7 +14,7 @@ export const TOPIC_IDS = [
 
 export type TopicId = (typeof TOPIC_IDS)[number];
 
-export const GENERATION_IDS = ["alpha", "z", "millennial", "x", "boomer"] as const;
+export const GENERATION_IDS = ["boomer", "x", "millennial", "z", "alpha"] as const;
 
 export type GenerationId = (typeof GENERATION_IDS)[number];
 

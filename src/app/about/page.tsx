@@ -26,7 +26,7 @@ export default function AboutPage({
       <main className="wrap stack" style={{ padding: "24px 0 48px" }}>
         <article className="page-card stack">
           <p className="kicker">Medit USA LTD</p>
-          <h1>About Breaking News Ghana</h1>
+          <h1>About GistGH</h1>
           <p>
             Built for {SITE.owner}, {SITE.company}, Ghana. The desk pulls public RSS feeds, keeps the headline, a short
             excerpt, the picture when the feed includes one, and a link to the original article. It does not scrape or

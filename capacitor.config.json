@@ -1,6 +1,6 @@
 {
-  "appId": "com.meditusa.breakingnewsghana",
-  "appName": "Breaking News Ghana",
+  "appId": "com.gistgh.app",
+  "appName": "GistGH",
   "webDir": "public",
   "server": {
     "url": "http://127.0.0.1:43123",

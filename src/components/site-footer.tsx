@@ -8,7 +8,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <h2>Breaking News Ghana</h2>
+        <h2>GistGH</h2>
         <p>
           Built for {SITE.owner} · {SITE.company} · Ghana. Headlines are fetched from public RSS feeds and link back to
           the original newsrooms. We don&apos;t republish full articles.

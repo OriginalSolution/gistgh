@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { GhanaStar } from "@/components/ghana-star";
+import { GistMark } from "@/components/gist-mark";
 import { Button } from "@/components/ui/button";
 import { COUNTRIES } from "@/lib/countries";
 import { applyTheme } from "@/lib/themes";
@@ -55,10 +55,11 @@ export function SiteHeader({ profile, heading = false }: { profile: ViewerProfil
       </a>
       <div className="wrap masthead-top">
         <Link href="/" className="brand">
-          <GhanaStar />
+          <GistMark size={40} />
           <span className="brand-text">
-            <Title className="wordmark">
-              <span className="wm-1">Breaking News</span> <span className="wm-2">Ghana</span>
+            <Title className="brand-lockup">
+              <span className="gist-name">Gist</span>
+              <span className="gist-gh">GH</span>
             </Title>
             <p className="subtitle">
               <span className="greet greet-house">Accra desk · live from the newsrooms</span>

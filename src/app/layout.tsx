@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Fredoka, Newsreader, Nunito, Outfit, Playfair_Display, Source_Sans_3, Syne } from "next/font/google";
 
+import { BreakingFlash } from "@/components/breaking-flash";
+import { RouteSweep } from "@/components/route-sweep";
 import { ServiceWorker } from "@/components/service-worker";
 import { ThemeSync } from "@/components/theme-sync";
 import { SITE, siteUrl } from "@/lib/config";
@@ -47,7 +49,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#006B3F",
+  themeColor: "#0B4D2C",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -61,6 +63,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         <ThemeSync />
         <ServiceWorker />
+        <BreakingFlash />
+        <RouteSweep />
         {children}
       </body>
     </html>

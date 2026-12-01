@@ -1,3 +1,4 @@
+import type { PersonPhoto } from "./people-photos";
 import type { GenerationId } from "./types";
 
 export type PersonCategory = "music" | "politics" | "sports" | "faith" | "business" | "screen" | "kids";
@@ -10,6 +11,9 @@ export type Person = {
   /** Generations that should see this person in the suggested row. Search can still find them. */
   generations: GenerationId[];
   kidSafe: boolean;
+  /** Optional override. Leave imageUrl empty until a free or permitted photo is ready. */
+  imageUrl?: string | null;
+  credit?: PersonPhoto | null;
 };
 
 export const PEOPLE: Person[] = [

@@ -38,7 +38,7 @@ export function LoginForm() {
   return (
     <form className="form-card form-grid" onSubmit={onSubmit}>
       <h1>Sign in</h1>
-      <p>Use the email or phone on your Breaking News Ghana account.</p>
+      <p>Use the email or phone on your GistGH account.</p>
       {error ? <p className="error-banner">{error}</p> : null}
       <div className="field">
         <Label htmlFor="identifier">Email or phone</Label>

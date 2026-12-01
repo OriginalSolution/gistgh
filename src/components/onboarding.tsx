@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { GENERATIONS } from "@/lib/generations";
 import { INTERESTS, defaultInterests, weightsFromInterests } from "@/lib/interests";
 import { searchablePeople, suggestedPeople } from "@/lib/people";
+import { portraitSrc } from "@/lib/people-photos";
+import Image from "next/image";
 import { THEMES } from "@/lib/themes";
 import type { GenerationId, Mode } from "@/lib/types";
 
@@ -93,8 +95,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
     <main className={`welcome welcome-${mode}${step === 4 ? " is-ready" : ""}`}>
       <header className="welcome-top">
         <p className="welcome-brand">
-          Breaking News
-          <span>Ghana</span>
+          Gist<span>GH</span>
         </p>
         <p className="welcome-count">
           {step + 1} of 5
@@ -135,7 +136,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
                 <button key={item} type="button" className="theme-phone" aria-pressed={mode === item} onClick={() => setMode(item)}>
                   <span className="theme-screen" data-card={THEMES[generation].card} style={tokens as CSSProperties}>
                     <span className="theme-screen-kicker">Breaking</span>
-                    <strong>Breaking News Ghana</strong>
+                    <strong>GistGH</strong>
                     <span className="theme-screen-line" />
                     <span className="theme-screen-line short" />
                   </span>
@@ -159,10 +160,15 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
           <div className="bubbles">
             {results.map((person, index) => {
               const on = follows.includes(person.id);
+              const photo = portraitSrc(person.id, person.imageUrl);
               return (
                 <button key={person.id} type="button" className="bubble" aria-pressed={on} onClick={() => togglePerson(person.id)}>
-                  <span className="bubble-face" style={{ background: palette[index % palette.length] }}>
-                    <PersonMark />
+                  <span className="bubble-face" style={photo ? undefined : { background: palette[index % palette.length] }}>
+                    {photo ? (
+                      <Image src={photo} alt="" fill sizes="120px" className="bubble-photo" />
+                    ) : (
+                      <PersonMark />
+                    )}
                     {on ? <Check /> : null}
                   </span>
                   <span>{person.name}</span>
@@ -171,6 +177,9 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
             })}
           </div>
           {results.length === 0 ? <p className="welcome-lead">No one matches that search.</p> : null}
+          <p className="welcome-lead">
+            <a href="/credits">Photo credits</a>
+          </p>
         </section>
       ) : null}
 

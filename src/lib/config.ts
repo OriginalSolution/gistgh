@@ -1,8 +1,8 @@
 export const SITE = {
-  name: "Breaking News Ghana",
-  shortName: "BN Ghana",
+  name: "GistGH",
+  shortName: "GistGH",
   description:
-    "Live Ghana headlines from MyJoyOnline, Graphic Online, 3News, Adom Online, GBC and other newsrooms. Personalised by generation. Built for Joseph Osei, Medit USA LTD.",
+    "The gist starts here. Live Ghana headlines from MyJoyOnline, Graphic Online, 3News, Adom Online, GBC and other newsrooms, personalised by generation.",
   owner: "Joseph Osei",
   company: "Medit USA LTD",
   refreshMs: 6 * 60 * 1000,

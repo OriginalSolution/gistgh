@@ -14,25 +14,11 @@ export const GENERATIONS: {
   blurb: string;
 }[] = [
   {
-    id: "alpha",
-    label: "Gen Alpha",
-    short: "Alpha",
-    years: "2013+",
-    blurb: "Kid-safe. Sports, school, science, and fun stories. No gossip.",
-  },
-  {
-    id: "z",
-    label: "Gen Z",
-    short: "Z",
-    years: "1997–2012",
-    blurb: "Celebrity, viral, music, entertainment, and sports.",
-  },
-  {
-    id: "millennial",
-    label: "Millennials",
-    short: "Millennial",
-    years: "1981–1996",
-    blurb: "Business, tech, lifestyle, entertainment, and politics.",
+    id: "boomer",
+    label: "Boomers",
+    short: "Boomer",
+    years: "1946–1964",
+    blurb: "A classic paper. Larger type, high contrast, politics, business, and health.",
   },
   {
     id: "x",
@@ -42,11 +28,25 @@ export const GENERATIONS: {
     blurb: "Politics, business, health, and the news that runs the country.",
   },
   {
-    id: "boomer",
-    label: "Boomers",
-    short: "Boomer",
-    years: "1946–1964",
-    blurb: "A classic paper. Larger type, high contrast, politics, business, and health.",
+    id: "millennial",
+    label: "Millennials",
+    short: "Millennial",
+    years: "1981–1996",
+    blurb: "Business, tech, lifestyle, entertainment, and politics.",
+  },
+  {
+    id: "z",
+    label: "Gen Z",
+    short: "Z",
+    years: "1997–2012",
+    blurb: "Celebrity, viral, music, entertainment, and sports.",
+  },
+  {
+    id: "alpha",
+    label: "Gen Alpha",
+    short: "Alpha",
+    years: "2013+",
+    blurb: "Kid-safe. Sports, school, science, and fun stories. No gossip.",
   },
 ];
 

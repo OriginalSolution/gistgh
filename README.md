@@ -1,4 +1,4 @@
-# Breaking News Ghana
+# GistGH
 
 Live Ghana headlines for Joseph Osei, Medit USA LTD. The site reads public RSS feeds, keeps the title, a short excerpt, the picture when the feed includes one, and a link to the original article. It does not scrape or republish full stories.
 
@@ -103,7 +103,7 @@ npx cap sync
 npx cap open android
 ```
 
-Android Studio builds the APK or AAB. The app id is `com.meditusa.breakingnewsghana`.
+Android Studio builds the APK or AAB. The app id is `com.gistgh.app`.
 
 A Trusted Web Activity (Bubblewrap / PWABuilder) is the other path: point it at the same HTTPS origin, and publish the Digital Asset Links file the tool gives you. Use that if you want the Play Store listing to be the installed website rather than a WebView shell.
 

@@ -61,7 +61,7 @@ async function HomeFeed({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Breaking News Ghana",
+    name: "GistGH",
     url: siteUrl(),
     description: "Live Ghana headlines, personalised by generation.",
     inLanguage: "en-GH",
