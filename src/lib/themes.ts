@@ -42,6 +42,7 @@ const display = {
   fraunces: 'var(--font-fraunces), Georgia, serif',
   playfair: 'var(--font-playfair), Georgia, "Times New Roman", serif',
   source: 'var(--font-source), "Segoe UI", sans-serif',
+  barlow: 'var(--font-barlow), "Arial Narrow", sans-serif',
 };
 
 function pair(
@@ -57,7 +58,7 @@ function pair(
 
 const house = pair(
   {
-    "--font-display": display.newsreader,
+    "--font-display": display.barlow,
     "--font-body": display.outfit,
     "--display-weight": "650",
     "--radius": "16px",
@@ -79,8 +80,8 @@ const house = pair(
     "--shadow": "0 10px 30px rgba(16, 33, 23, 0.06)",
   },
   {
-    "--bg": "#07110c",
-    "--surface": "#102018",
+    "--bg": "#07080c",
+    "--surface": "#12151c",
     "--text": "#f6f1e4",
     "--muted": "#c5d0c6",
     "--accent": "#FCD116",
@@ -95,8 +96,8 @@ const house = pair(
 
 const alpha = pair(
   {
-    "--font-display": display.fredoka,
-    "--font-body": display.nunito,
+    "--font-display": display.barlow,
+    "--font-body": display.outfit,
     "--display-weight": "700",
     "--radius": "22px",
     "--scale": "1.02",
@@ -117,8 +118,8 @@ const alpha = pair(
     "--shadow": "0 8px 18px rgba(80, 40, 70, 0.08)",
   },
   {
-    "--bg": "#1a1038",
-    "--surface": "#2a1b52",
+    "--bg": "#07080c",
+    "--surface": "#12151c",
     "--text": "#fff7fb",
     "--muted": "#e4d7ff",
     "--accent": "#ff4d6a",
@@ -133,9 +134,9 @@ const alpha = pair(
 
 const z = pair(
   {
-    "--font-display": display.outfit,
+    "--font-display": display.barlow,
     "--font-body": display.outfit,
-    "--display-weight": "800",
+    "--display-weight": "700",
     "--radius": "18px",
     "--scale": "1",
     "--border-width": "0px",
@@ -155,8 +156,8 @@ const z = pair(
     "--shadow": "0 12px 28px rgba(0, 0, 0, 0.12)",
   },
   {
-    "--bg": "#07070a",
-    "--surface": "#121218",
+    "--bg": "#07080c",
+    "--surface": "#12151c",
     "--text": "#f7f7fb",
     "--muted": "#c9c4d6",
     "--accent": "#ff2f92",
@@ -171,9 +172,9 @@ const z = pair(
 
 const millennial = pair(
   {
-    "--font-display": display.outfit,
+    "--font-display": display.barlow,
     "--font-body": display.outfit,
-    "--display-weight": "650",
+    "--display-weight": "700",
     "--radius": "14px",
     "--scale": "1",
     "--border-width": "1px",
@@ -193,8 +194,8 @@ const millennial = pair(
     "--shadow": "none",
   },
   {
-    "--bg": "#0e0e0e",
-    "--surface": "#161616",
+    "--bg": "#07080c",
+    "--surface": "#12151c",
     "--text": "#f5f5f5",
     "--muted": "#b7b7b7",
     "--accent": "#14978a",
@@ -231,8 +232,8 @@ const genX = pair(
     "--shadow": "none",
   },
   {
-    "--bg": "#0e1526",
-    "--surface": "#162033",
+    "--bg": "#07080c",
+    "--surface": "#12151c",
     "--text": "#f4f7fb",
     "--muted": "#c5d0e0",
     "--accent": "#e10600",
@@ -269,8 +270,8 @@ const boomer = pair(
     "--shadow": "none",
   },
   {
-    "--bg": "#0c1b33",
-    "--surface": "#12243f",
+    "--bg": "#07080c",
+    "--surface": "#12151c",
     "--text": "#f6f1e6",
     "--muted": "#e4dccb",
     "--accent": "#c41212",

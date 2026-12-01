@@ -24,6 +24,9 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
   const [interests, setInterests] = useState<string[]>(defaultInterests("z"));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [toast, setToast] = useState("");
+  const [rippleId, setRippleId] = useState("");
 
   function chooseGeneration(next: GenerationId) {
     setGeneration(next);
@@ -39,8 +42,19 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
     return pool.filter((person) => `${person.name} ${person.aliases.join(" ")} ${person.category}`.toLowerCase().includes(needle));
   }, [generation, query, suggested]);
 
-  function togglePerson(id: string) {
+  function togglePerson(id: string, name: string) {
+    const adding = !follows.includes(id);
     setFollows((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+    if (!adding) return;
+    setRippleId(id);
+    setToast(`Following ${name}`);
+    window.setTimeout(() => setToast(""), 1600);
+    window.setTimeout(() => setRippleId((currentId) => (currentId === id ? "" : currentId)), 600);
+  }
+
+  function go(next: number) {
+    setDirection(next > step ? 1 : -1);
+    setStep(next);
   }
 
   function toggleInterest(id: string) {
@@ -92,7 +106,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
   const palette = mode === "dark" ? DARK_BUBBLES : LIGHT_BUBBLES;
 
   return (
-    <main className={`welcome welcome-${mode}${step === 4 ? " is-ready" : ""}`}>
+    <main className={`welcome welcome-${mode}${step === 4 ? " is-ready" : ""}${direction < 0 ? " is-back" : ""}`}>
       <header className="welcome-top">
         <p className="welcome-brand">
           Gist<span>GH</span>
@@ -103,7 +117,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
       </header>
 
       {step === 0 ? (
-        <section>
+        <section key={step} className="step-pane">
           <h1>Choose your generation</h1>
           <div className="gen-list">
             {GENERATIONS.map((item) => (
@@ -126,7 +140,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
       ) : null}
 
       {step === 1 ? (
-        <section>
+        <section key={step} className="step-pane">
           <h1>Choose your theme</h1>
           <p className="welcome-lead">{generationLabel}</p>
           <div className="theme-pair">
@@ -135,10 +149,16 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
               return (
                 <button key={item} type="button" className="theme-phone" aria-pressed={mode === item} onClick={() => setMode(item)}>
                   <span className="theme-screen" data-card={THEMES[generation].card} style={tokens as CSSProperties}>
-                    <span className="theme-screen-kicker">Breaking</span>
-                    <strong>GistGH</strong>
-                    <span className="theme-screen-line" />
-                    <span className="theme-screen-line short" />
+                    <span className="theme-mini-bar">Breaking</span>
+                    <span className="theme-mini-card">
+                      <span className="theme-mini-photo" />
+                      <strong>GistGH</strong>
+                      <em>The front page</em>
+                    </span>
+                    <span className="theme-mini-card slim">
+                      <span className="theme-mini-photo alt" />
+                      <strong>Accra today</strong>
+                    </span>
                   </span>
                   <span className="theme-name">{item === "light" ? "Light" : "Dark"}</span>
                   {mode === item ? <Check /> : null}
@@ -150,7 +170,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
       ) : null}
 
       {step === 2 ? (
-        <section>
+        <section key={step} className="step-pane">
           <h1>Follow people you like</h1>
           <p className="welcome-lead">Choose 3 or more</p>
           <label className="people-search">
@@ -162,13 +182,14 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
               const on = follows.includes(person.id);
               const photo = portraitSrc(person.id, person.imageUrl);
               return (
-                <button key={person.id} type="button" className="bubble" aria-pressed={on} onClick={() => togglePerson(person.id)}>
+                <button key={person.id} type="button" className="bubble" aria-pressed={on} onClick={() => togglePerson(person.id, person.name)}>
                   <span className="bubble-face" style={photo ? undefined : { background: palette[index % palette.length] }}>
                     {photo ? (
-                      <Image src={photo} alt="" fill sizes="120px" className="bubble-photo" />
+                      <Image src={photo} alt="" fill sizes="160px" className="bubble-photo" />
                     ) : (
-                      <PersonMark />
+                      <span className="bubble-initials">{faceInitials(person.name)}</span>
                     )}
+                    {rippleId === person.id ? <span className="ripple" /> : null}
                     {on ? <Check /> : null}
                   </span>
                   <span>{person.name}</span>
@@ -184,7 +205,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
       ) : null}
 
       {step === 3 ? (
-        <section>
+        <section key={step} className="step-pane">
           <h1>What are you into?</h1>
           <p className="welcome-lead">Pick your interests</p>
           <div className="interest-cloud">
@@ -205,7 +226,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
       ) : null}
 
       {step === 4 ? (
-        <section>
+        <section key={step} className="step-pane">
           <h1>Your feed is ready</h1>
           <p className="welcome-lead">News about people you follow</p>
           <div className="ready-cards">
@@ -227,7 +248,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
 
       <div className="welcome-footer">
         {step > 0 && step < 4 ? (
-          <button type="button" className="welcome-back" onClick={() => setStep((value) => value - 1)}>
+          <button type="button" className="welcome-back" onClick={() => go(step - 1)}>
             Back
           </button>
         ) : null}
@@ -237,7 +258,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
           </button>
         ) : null}
         {step < 4 ? (
-          <button type="button" className="welcome-continue" disabled={!canContinue} onClick={() => setStep((value) => value + 1)}>
+          <button type="button" className="welcome-continue" disabled={!canContinue} onClick={() => go(step + 1)}>
             Continue
           </button>
         ) : (
@@ -251,6 +272,7 @@ export function Onboarding({ initialMode = "light", initialStep = 0 }: { initial
           </>
         )}
       </div>
+      {toast ? <p className="follow-toast">{toast}</p> : null}
     </main>
   );
 }
@@ -264,11 +286,7 @@ function Check() {
   );
 }
 
-function PersonMark() {
-  return (
-    <svg className="person-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="9" r="3.2" />
-      <path d="M5.5 19.2c1.3-3 3.6-4.4 6.5-4.4s5.2 1.4 6.5 4.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
+function faceInitials(name: string) {
+  const parts = name.split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "GH";
 }

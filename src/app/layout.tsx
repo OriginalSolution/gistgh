@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Fredoka, Newsreader, Nunito, Outfit, Playfair_Display, Source_Sans_3, Syne } from "next/font/google";
+import { Barlow_Condensed, Fraunces, Fredoka, Newsreader, Nunito, Outfit, Playfair_Display, Source_Sans_3, Syne } from "next/font/google";
 
 import { BreakingFlash } from "@/components/breaking-flash";
 import { RouteSweep } from "@/components/route-sweep";
@@ -18,6 +18,7 @@ const syne = Syne({ subsets: ["latin"], variable: "--font-syne", weight: ["700",
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", weight: ["500", "600", "700"], display: "swap" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", weight: ["600", "700"], display: "swap" });
 const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source", weight: ["400", "600", "700"], display: "swap" });
+const barlow = Barlow_Condensed({ subsets: ["latin"], variable: "--font-barlow", weight: ["500", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -49,14 +50,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0B4D2C",
+  themeColor: "#07080c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-GH"
-      className={`${newsreader.variable} ${outfit.variable} ${nunito.variable} ${fredoka.variable} ${syne.variable} ${fraunces.variable} ${playfair.variable} ${sourceSans.variable}`}
+      className={`${newsreader.variable} ${outfit.variable} ${nunito.variable} ${fredoka.variable} ${syne.variable} ${fraunces.variable} ${playfair.variable} ${sourceSans.variable} ${barlow.variable}`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
